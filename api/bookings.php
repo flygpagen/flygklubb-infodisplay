@@ -14,6 +14,13 @@ if (file_exists($configFile)) {
     require_once $configFile;
 }
 
+// Tidszon för tider och "dagens datum" (LOCATION_TIMEZONE i config, annars Europe/Stockholm)
+$tz = defined('LOCATION_TIMEZONE') ? LOCATION_TIMEZONE : 'Europe/Stockholm';
+if (!is_string($tz) || !in_array($tz, timezone_identifiers_list(), true)) {
+    $tz = 'Europe/Stockholm';
+}
+date_default_timezone_set($tz);
+
 // Token from myWebLog (Integrations, API). Optional Client ID enables OAuth 2.0 (recommended in v5).
 $bearerToken = defined('MYWEBLOG_BEARER_TOKEN') ? MYWEBLOG_BEARER_TOKEN : getenv('MYWEBLOG_BEARER_TOKEN');
 $clientId = defined('MYWEBLOG_CLIENT_ID') ? MYWEBLOG_CLIENT_ID : getenv('MYWEBLOG_CLIENT_ID');
@@ -114,10 +121,14 @@ $today = date('Y-m-d');
 $dateFrom = $today;
 $dateTo   = $today;
 
-// Fetch today's bookings (incl. overlapping multi-day bookings)
+// Fetch today's bookings (incl. overlapping multi-day bookings).
+// is_primary=true keeps only each aircraft's main booking record, so the
+// linked secondary records (teacher/student pairings) don't show up as
+// duplicate rows.
 $bookingsData = fetchAllV5('bookings', $bearerToken, $clientId, [
     'date_from' => $dateFrom,
     'date_to' => $dateTo,
+    'is_primary' => 'true',
 ]);
 
 // Fetch object status for maintenance info
@@ -148,16 +159,25 @@ foreach (($objectStatusData['data'] ?? []) as $obj) {
 
 // Process bookings
 $bookings = [];
-$now = new DateTime('now', new DateTimeZone('Europe/Stockholm'));
+$now = new DateTime('now', new DateTimeZone($tz));
 $currentMinutes = (int)$now->format('H') * 60 + (int)$now->format('i');
 
 $allBookings = $bookingsData['data'] ?? [];
 
+// Filter för vilka bokningsobjekt som visas (konfigurerbart, standard SE-XXX)
+$defaultObjectFilter = '/^SE-[A-Z]{3}$/';
+$aircraftFilter = defined('MYWEBLOG_OBJECT_FILTER') ? MYWEBLOG_OBJECT_FILTER : getenv('MYWEBLOG_OBJECT_FILTER');
+if (!is_string($aircraftFilter) || $aircraftFilter === '' || @preg_match($aircraftFilter, '') === false) {
+    if (is_string($aircraftFilter) && $aircraftFilter !== '') {
+        error_log('Ogiltigt MYWEBLOG_OBJECT_FILTER: ' . $aircraftFilter . ' - använder standardfilter');
+    }
+    $aircraftFilter = $defaultObjectFilter;
+}
+
 foreach ($allBookings as $booking) {
-        $aircraft = $booking['object']['registration'] ?? '';
-    
-    // Filter: Only include aircraft (Swedish registration format SE-XXX)
-    if (!preg_match('/^SE-[A-Z]{3}$/', $aircraft)) {
+    $aircraft = $booking['object']['registration'] ?? '';
+
+    if (!preg_match($aircraftFilter, $aircraft)) {
         continue;
     }
     
