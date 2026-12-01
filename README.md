@@ -3,6 +3,10 @@ Ett projekt byggt med Lovable. Detta är den kompilerade versionen som inte krä
 
 <img width="949" height="542" alt="image" src="https://github.com/user-attachments/assets/cc012b4e-278a-4cef-b325-0e16ef10a698" />
 
+## Version 2.3 nyheter ##
+- Korrigerar tidsvisning genom att läsa av tidszon från config-filen
+- Möjliggör filtrerad inläsning av flygplan från myWebLog (tidigare enbart objekt med SE-registrering)
+
 ## Version 2.2 nyheter ##
 - Uppdatering för myWebLog API version 5. Se myWebLogs dokumentation. Avkommentera V4 om du använder denna
 - Korrigerat soltiderna så att de följer sommar/vintertid
@@ -40,6 +44,7 @@ Informationspanelen är en webbsida med möjlighet till konfiguration. Den går 
 
 ### Parametrar i config.php
 Se även kommentarer i filen.
+- **Object filter**: Som standard läses bara flygplan med SE-registrering in från myWebLog. Om andra registreringar ska läsas in behöver det anges här. Formatet är REGISTRERING (exv. LN), BOKSTAVSOMFÅNG (bör alltid vara A-Z), ANTAL TECKEN (3 för svenska mfl, 5 för N-registring). I exemplet i koden anges norsk registrering LN-[A-Z]{3}
 - **Display title**: skriv in vad som ska stå överst till vänster, till exempel flygklubbens namn.
 - **Runway settings**: Ange banriktning i grader, till exempel 10 för bana 01. Detta ritar upp en bana i önskad riktning för att illustrera vindinfallsvinkeln. 
 - **Display settings**: Ange om skärmen är 4:3 ("tjocktv"), 16:9 ("widescreen") eller stående 9:16. Vid formaten 16:9 och 9:16 läggs en tredje del av skärmen till som kan konfigureras att visa väderradar eller flygradar eller något annat. Ange i parametern RADAR_URL vad som ska visas här. Hemma kör vi den lokala FR24-mottagarens radarbild eller snarare tar1090.
@@ -49,7 +54,7 @@ Se även kommentarer i filen.
 - **WIND_VARIATION_ENABLED**: Utöver pilen som visar vindriktning visas även infallsvinkel för variabel vind, om detta värde finns med i METAR.
 
 ## Begränsningar
-- Koden filtrerar flygplan med SE-registrering, andra objekt visas inte i listan.
+- Koden filtrerar flygplan med SE-registrering, om inte andra registreringar möjliggörs i config.
 - Vid skolning med elev visas den som har gjort bokningen, inte elevens namn.
 
 Boka & flyg! :-)
