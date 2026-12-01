@@ -25,6 +25,11 @@ define('MYWEBLOG_CLIENT_ID', 'ditt-client-idV5-här');
 define('AUTOROUTER_CLIENT_ID', 'your-autorouter-client-id-here');
 define('AUTOROUTER_CLIENT_SECRET', 'your-autorouter-client-secret-here');
 
+// Filter för vilka bokningsobjekt som visas från myWebLog.
+// Standard: svenska registreringar SE-XXX. Exempel med norska plan också:
+// define('MYWEBLOG_OBJECT_FILTER', '/^(SE-[A-Z]{3}|LN-[A-Z]{3})$/');
+define('MYWEBLOG_OBJECT_FILTER', '/^SE-[A-Z]{3}$/');
+
 // Airport/Location settings
 define('ICAO_CODE', 'ESMK');                      // ICAO code for weather data f.ex. ESMK
 define('NOTAM_ICAO_CODE', 'ESMK');                // ICAO code for NOTAM (kan skilja sig från väder-ICAO)
